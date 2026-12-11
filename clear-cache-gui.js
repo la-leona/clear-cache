@@ -51,11 +51,30 @@
         }
 
         // Prefer PowerShell 7, fall back to Windows PowerShell 5.1.
-        var programFiles = sh.ExpandEnvironmentStrings("%ProgramFiles%");
-        var windir = sh.ExpandEnvironmentStrings("%WINDIR%");
+        // var programFiles = sh.ExpandEnvironmentStrings("%ProgramFiles%");
+        // var windir = sh.ExpandEnvironmentStrings("%WINDIR%");
 
-        var exe = programFiles + "\\PowerShell\\7\\pwsh.exe";
-        if (!fso.FileExists(exe)) {
+        // var exe = programFiles + "\\PowerShell\\7\\pwsh.exe";
+        // if (!fso.FileExists(exe)) {
+        //     exe = windir + "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+        // }
+        
+        // Find pwsh.exe in PATH, similar to Get-Command pwsh.
+        var exe = "";
+        var pathEntries = sh.ExpandEnvironmentStrings("%PATH%").split(";");
+
+        for (var i = 0; i < pathEntries.length; i++) {
+            var dir = pathEntries[i].replace(/^\s+|\s+$/g, "").replace(/^"|"$/g, "");
+            if (!dir) continue;
+
+            var candidate = dir + "\\pwsh.exe";
+            if (fso.FileExists(candidate)) {
+                exe = candidate;
+                break;
+            }
+        }
+
+        if (!exe) {
             exe = windir + "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
         }
 
